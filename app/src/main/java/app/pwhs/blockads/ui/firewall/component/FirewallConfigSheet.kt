@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -300,6 +301,8 @@ fun FirewallConfigContent(
                     }
 
                     AnimatedVisibility(visible = scheduleEnabled) {
+                        val locale = LocalConfiguration.current.locales[0]
+                        val fullDayNames = remember(locale) { DateFormatSymbols.getInstance(locale).weekdays }
                         var editingTime by remember(app.packageName) {
                             mutableStateOf<ScheduleTimeEdit?>(null)
                         }
@@ -312,7 +315,7 @@ fun FirewallConfigContent(
                                 color = TextSecondary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            val fullDayNames = DateFormatSymbols.getInstance(Locale.getDefault()).weekdays
+
                             scheduleDayOptions.forEach { (calendarDay, dayMask) ->
                                 val dayName = fullDayNames.getOrNull(calendarDay).orEmpty()
                                 val window = existingRule?.let {
@@ -385,8 +388,7 @@ fun FirewallConfigContent(
                         }
 
                         editingTime?.let { edit ->
-                            val dayName = DateFormatSymbols.getInstance(Locale.getDefault())
-                                .weekdays.getOrNull(edit.calendarDay).orEmpty()
+                            val dayName = fullDayNames.getOrNull(edit.calendarDay).orEmpty()
                             val window = existingRule?.let {
                                 FirewallScheduleTimes.getForDay(it, edit.calendarDay)
                             } ?: ScheduleTimeRange(22, 0, 6, 0)

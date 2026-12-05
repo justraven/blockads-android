@@ -71,6 +71,9 @@
     <string name="firewall_schedule_desc">Chỉ chặn trong khoảng thời gian cụ thể</string>
     <string name="firewall_schedule_from">Từ</string>
     <string name="firewall_schedule_to">Đến</string>
+    <string name="firewall_schedule_days">Lặp lại vào các ngày</string>
+    <string name="firewall_schedule_start_for">Giờ bắt đầu cho %1$s: %2$s</string>
+    <string name="firewall_schedule_end_for">Giờ kết thúc cho %1$s: %2$s</string>
     <string name="firewall_app_blocked">Internet bị chặn</string>
     <string name="firewall_configure">Cấu hình quy tắc</string>
     <string name="firewall_network_mobile">Di động</string>

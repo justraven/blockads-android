@@ -45,6 +45,9 @@
     <string name="firewall_schedule_desc">仅在特定时间段拦截</string>
     <string name="firewall_schedule_from">从</string>
     <string name="firewall_schedule_to">至</string>
+    <string name="firewall_schedule_days">重复日期</string>
+    <string name="firewall_schedule_start_for">%1$s的开始时间：%2$s</string>
+    <string name="firewall_schedule_end_for">%1$s的结束时间：%2$s</string>
     <string name="firewall_app_blocked">网络已屏蔽</string>
     <string name="firewall_configure">配置规则</string>
     <string name="firewall_network_mobile">移动数据</string>

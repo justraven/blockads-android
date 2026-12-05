@@ -63,6 +63,9 @@
     <string name="firewall_schedule_desc">Bloquer uniquement pendant des heures spécifiques</string>
     <string name="firewall_schedule_from">De</string>
     <string name="firewall_schedule_to">À</string>
+    <string name="firewall_schedule_days">Jours de répétition</string>
+    <string name="firewall_schedule_start_for">Heure de début (%1$s) : %2$s</string>
+    <string name="firewall_schedule_end_for">Heure de fin (%1$s) : %2$s</string>
     <string name="firewall_app_blocked">Accès Internet bloqué</string>
     <string name="firewall_configure">Configurer la règle</string>
     <string name="firewall_network_wifi" translatable="false">Wi-Fi</string>

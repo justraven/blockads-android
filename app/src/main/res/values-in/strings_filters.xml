@@ -54,6 +54,9 @@
     <string name="firewall_schedule_desc">Blokir hanya pada jam tertentu</string>
     <string name="firewall_schedule_from">Dari</string>
     <string name="firewall_schedule_to">Hingga</string>
+    <string name="firewall_schedule_days">Ulangi pada hari</string>
+    <string name="firewall_schedule_start_for">Waktu mulai untuk %1$s: %2$s</string>
+    <string name="firewall_schedule_end_for">Waktu selesai untuk %1$s: %2$s</string>
     <string name="firewall_app_blocked">Internet diblokir</string>
     <string name="firewall_configure">Konfigurasi Aturan</string>
     <string name="firewall_network_mobile">Seluler</string>

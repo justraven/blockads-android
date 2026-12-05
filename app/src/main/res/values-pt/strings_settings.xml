@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_local_logging_title">Registo local de depuração</string>
+    <string name="settings_local_logging_subtitle">Guarde registos de depuração no dispositivo sem ligação à Internet para ajudar a resolver problemas. Desative esta opção para parar de escrever nos ficheiros de registo.</string>
+    <string name="settings_glass_preview_title">Pré-visualização do efeito de vidro líquido</string>
+    <string name="settings_glass_preview_desc">Toque na barra arredondada ou mantenha o dedo sobre ela e arraste-o ao longo da barra para experimentar.</string>
+    <string name="settings_glass_preset_clear">Transparente</string>
+    <string name="settings_glass_preset_balanced">Equilibrado</string>
+    <string name="settings_glass_preset_frosted">Fosco</string>
+</resources>

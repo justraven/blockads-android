@@ -54,6 +54,9 @@
     <string name="firewall_schedule_desc">Блокувати лише у визначені години</string>
     <string name="firewall_schedule_from">З</string>
     <string name="firewall_schedule_to">До</string>
+    <string name="firewall_schedule_days">Дні повторення</string>
+    <string name="firewall_schedule_start_for">%1$s — час початку: %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s — час завершення: %2$s</string>
     <string name="firewall_app_blocked">Інтернет заблоковано</string>
     <string name="firewall_configure">Налаштувати правило</string>
     <string name="firewall_network_mobile">Мобільна мережа</string>

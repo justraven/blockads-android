@@ -424,4 +424,11 @@
     <string name="proxy_add_choice_wireguard_file_desc">WireGuardまたはAmneziaWGの設定ファイルをインポート</string>
     <string name="settings_telegram_channel">Telegram チャンネル</string>
     <string name="settings_telegram_channel_desc">Telegram で最新情報やお知らせをフォロー</string>
+    <string name="settings_local_logging_title">デバッグログのローカル記録</string>
+    <string name="settings_local_logging_subtitle">問題の調査に使うデバッグログをオフラインで端末に記録します。オフにするとログファイルへの書き込みが停止します。</string>
+    <string name="settings_glass_preview_title">リキッドグラスのプレビュー</string>
+    <string name="settings_glass_preview_desc">効果を試すには、カプセル形のバーをタップするか、長押ししたままバーに沿って指を動かしてください。</string>
+    <string name="settings_glass_preset_clear">クリア</string>
+    <string name="settings_glass_preset_balanced">バランス</string>
+    <string name="settings_glass_preset_frosted">すりガラス</string>
 </resources>

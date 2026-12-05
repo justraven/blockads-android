@@ -36,6 +36,9 @@
     <string name="firewall_schedule_desc">Blokovat pouze v určité hodiny</string>
     <string name="firewall_schedule_from">Od</string>
     <string name="firewall_schedule_to">Do</string>
+    <string name="firewall_schedule_days">Dny opakování</string>
+    <string name="firewall_schedule_start_for">%1$s – čas začátku: %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s – čas konce: %2$s</string>
     <string name="firewall_app_blocked">Internet zablokován</string>
     <string name="firewall_configure">Konfigurovat pravidlo</string>
     <string name="firewall_network_mobile">Mobilní data</string>

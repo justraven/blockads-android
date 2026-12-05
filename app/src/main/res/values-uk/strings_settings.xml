@@ -424,4 +424,11 @@
     <string name="proxy_add_choice_wireguard_file_desc">Імпортувати файл конфігурації WireGuard або AmneziaWG</string>
     <string name="settings_telegram_channel">Канал у Telegram</string>
     <string name="settings_telegram_channel_desc">Слідкуйте за оновленнями та оголошеннями в Telegram</string>
+    <string name="settings_local_logging_title">Локальний журнал налагодження</string>
+    <string name="settings_local_logging_subtitle">Зберігайте журнали налагодження на пристрої без підключення до мережі для діагностики несправностей. Вимкніть цю опцію, щоб припинити запис у файли журналу.</string>
+    <string name="settings_glass_preview_title">Попередній перегляд ефекту рідкого скла</string>
+    <string name="settings_glass_preview_desc">Торкніться овальної панелі або натисніть і, не відпускаючи, проведіть по ній пальцем, щоб випробувати ефект.</string>
+    <string name="settings_glass_preset_clear">Прозоре</string>
+    <string name="settings_glass_preset_balanced">Збалансоване</string>
+    <string name="settings_glass_preset_frosted">Матове</string>
 </resources>

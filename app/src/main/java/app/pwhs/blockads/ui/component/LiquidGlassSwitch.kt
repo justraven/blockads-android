@@ -275,7 +275,8 @@ fun LiquidGlassSwitch(
         } else null
     }
 
-    motion.reduceMotion = if (inspectionMode) false else !ValueAnimator.areAnimatorsEnabled()
+    motion.reduceMotion = !inspectionMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        !ValueAnimator.areAnimatorsEnabled()
     LaunchedEffect(checked) { motion.syncChecked(checked) }
     LaunchedEffect(motion, motion.activeSignal) { motion.runLoop() }
 

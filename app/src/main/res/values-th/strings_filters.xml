@@ -45,6 +45,9 @@
     <string name="firewall_schedule_desc">บล็อกเฉพาะในช่วงเวลาที่กำหนด</string>
     <string name="firewall_schedule_from">จาก</string>
     <string name="firewall_schedule_to">ถึง</string>
+    <string name="firewall_schedule_days">ทำซ้ำในวัน</string>
+    <string name="firewall_schedule_start_for">เวลาเริ่มต้นสำหรับ%1$s: %2$s</string>
+    <string name="firewall_schedule_end_for">เวลาสิ้นสุดสำหรับ%1$s: %2$s</string>
     <string name="firewall_app_blocked">อินเทอร์เน็ตถูกบล็อก</string>
     <string name="firewall_configure">ตั้งค่ากฎ</string>
     <string name="firewall_network_mobile">มือถือ</string>
