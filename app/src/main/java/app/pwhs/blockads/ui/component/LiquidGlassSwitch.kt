@@ -6,6 +6,7 @@ import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.os.Build
 import android.view.HapticFeedbackConstants
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -235,6 +236,7 @@ private class SwitchEffectCache {
     var lastStep = -1
     var cachedEffect: androidx.compose.ui.graphics.RenderEffect? = null
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     fun getOrBuild(shader: RuntimeShader, w: Float, h: Float, density: Float, press: Float): androidx.compose.ui.graphics.RenderEffect {
         val step = (press.coerceIn(0f, 1f) * 20f).roundToInt()
         val current = cachedEffect
