@@ -212,6 +212,17 @@ jobs:
           fi
           ./gradlew $TUNNEL_ARG :app:lintFdroidDebug :blockadstv:lintFdroidDebug
 
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: |
+            app/build/intermediates/lint_intermediate_text_report/fdroidDebug/lintReportFdroidDebug/lint-results-fdroidDebug.txt
+            blockadstv/build/intermediates/lint_intermediate_text_report/fdroidDebug/lintReportFdroidDebug/lint-results-fdroidDebug.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
   build-apk:
     name: Build debug APK
     needs: [changes, build-tunnel]
