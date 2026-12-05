@@ -47,6 +47,9 @@
     <string name="firewall_schedule_desc">Blocca solo in determinate ore</string>
     <string name="firewall_schedule_from">Da</string>
     <string name="firewall_schedule_to">A</string>
+    <string name="firewall_schedule_days">Giorni di ripetizione</string>
+    <string name="firewall_schedule_start_for">Ora di inizio (%1$s): %2$s</string>
+    <string name="firewall_schedule_end_for">Ora di fine (%1$s): %2$s</string>
     <string name="firewall_app_blocked">Internet bloccato</string>
     <string name="firewall_configure">Configura Regola</string>
     <string name="firewall_network_mobile">Dati Mobili</string>

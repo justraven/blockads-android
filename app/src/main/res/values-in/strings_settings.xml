@@ -424,4 +424,11 @@
     <string name="proxy_add_choice_wireguard_file_desc">Impor file konfigurasi WireGuard atau AmneziaWG</string>
     <string name="settings_telegram_channel">Saluran Telegram</string>
     <string name="settings_telegram_channel_desc">Ikuti pembaruan dan pengumuman di Telegram</string>
+    <string name="settings_local_logging_title">Pencatatan debug lokal</string>
+    <string name="settings_local_logging_subtitle">Simpan log debug secara offline di perangkat untuk membantu memecahkan masalah. Nonaktifkan opsi ini untuk menghentikan penulisan file log.</string>
+    <string name="settings_glass_preview_title">Pratinjau efek kaca cair</string>
+    <string name="settings_glass_preview_desc">Untuk mencoba, ketuk bilah oval atau tekan dan tahan, lalu geser jari di sepanjang bilah.</string>
+    <string name="settings_glass_preset_clear">Bening</string>
+    <string name="settings_glass_preset_balanced">Seimbang</string>
+    <string name="settings_glass_preset_frosted">Buram</string>
 </resources>

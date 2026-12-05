@@ -63,6 +63,9 @@
     <string name="firewall_schedule_desc">Blokkolás csak meghatározott órákban</string>
     <string name="firewall_schedule_from">Ettől</string>
     <string name="firewall_schedule_to">Eddig</string>
+    <string name="firewall_schedule_days">Ismétlés napjai</string>
+    <string name="firewall_schedule_start_for">%1$s – kezdési idő: %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s – befejezési idő: %2$s</string>
     <string name="firewall_app_blocked">Internet blokkolva</string>
     <string name="firewall_configure">Szabály beállítása</string>
     <string name="firewall_network_mobile">Mobil</string>

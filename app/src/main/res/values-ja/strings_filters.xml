@@ -45,6 +45,9 @@
     <string name="firewall_schedule_desc">特定の時間帯のみブロックする</string>
     <string name="firewall_schedule_from">開始</string>
     <string name="firewall_schedule_to">終了</string>
+    <string name="firewall_schedule_days">繰り返す曜日</string>
+    <string name="firewall_schedule_start_for">%1$sの開始時刻：%2$s</string>
+    <string name="firewall_schedule_end_for">%1$sの終了時刻：%2$s</string>
     <string name="firewall_app_blocked">インターネットがブロックされました</string>
     <string name="firewall_configure">ルールを設定</string>
     <string name="firewall_network_mobile">モバイル</string>

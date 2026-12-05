@@ -474,4 +474,11 @@
     <string name="proxy_add_choice_wireguard_file_desc">Importer un fichier de configuration WireGuard ou AmneziaWG</string>
     <string name="settings_telegram_channel">Chaîne Telegram</string>
     <string name="settings_telegram_channel_desc">Suivez les mises à jour et annonces sur Telegram</string>
+    <string name="settings_local_logging_title">Journalisation locale du débogage</string>
+    <string name="settings_local_logging_subtitle">Enregistrez les journaux de débogage hors ligne sur l\'appareil pour diagnostiquer les problèmes. Désactivez cette option pour arrêter l\'écriture des fichiers journaux.</string>
+    <string name="settings_glass_preview_title">Aperçu de l\'effet de verre liquide</string>
+    <string name="settings_glass_preview_desc">Pour essayer l\'effet, touchez la barre ovale ou maintenez le doigt dessus et faites-le glisser le long de la barre.</string>
+    <string name="settings_glass_preset_clear">Transparent</string>
+    <string name="settings_glass_preset_balanced">Équilibré</string>
+    <string name="settings_glass_preset_frosted">Dépoli</string>
 </resources>

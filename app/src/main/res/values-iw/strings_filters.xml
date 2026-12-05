@@ -54,6 +54,9 @@
     <string name="firewall_schedule_desc">חסום רק בשעות מסוימות</string>
     <string name="firewall_schedule_from">מ-</string>
     <string name="firewall_schedule_to">עד</string>
+    <string name="firewall_schedule_days">ימי חזרה</string>
+    <string name="firewall_schedule_start_for">שעת התחלה עבור %1$s: %2$s</string>
+    <string name="firewall_schedule_end_for">שעת סיום עבור %1$s: %2$s</string>
     <string name="firewall_app_blocked">אינטרנט חסום</string>
     <string name="firewall_configure">הגדר כלל</string>
     <string name="firewall_network_mobile">סלולרי</string>
