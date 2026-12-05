@@ -81,6 +81,28 @@ class NavigationSmokeTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
+    private fun pressBackFromFocusedActivity(screen: String, leavingApp: Boolean = false) {
+        try {
+            compose.waitUntil(10_000) {
+                var focused = false
+                requireNotNull(scenario).onActivity { focused = it.hasWindowFocus() }
+                focused
+            }
+            if (leavingApp) Espresso.pressBackUnconditionally() else Espresso.pressBack()
+        } catch (failure: Throwable) {
+            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+            val snapshot = listOf("dumpsys window", "dumpsys power").joinToString("\n") { command ->
+                runCatching {
+                    android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command))
+                        .bufferedReader().useLines { lines -> lines.filter { line ->
+                            listOf("mCurrentFocus", "mFocusedApp", "mWakefulness=", "Display Power: state=", "mShowingLockscreen").any { it in line }
+                        }.joinToString("\n") }
+                }.getOrElse { "$command: $it" }
+            }
+            throw AssertionError("Back failed from $screen\n$snapshot", failure)
+        }
+    }
+
     private fun launchHome() {
         launch(onboarded = true)
         awaitTabSelected(R.string.nav_home)
@@ -119,7 +141,7 @@ class NavigationSmokeTest {
         compose.waitUntil(10_000) { !bottomBarShown() }
         awaitText(str(R.string.about_title))
 
-        Espresso.pressBack()
+        pressBackFromFocusedActivity("About")
         awaitTabSelected(R.string.nav_settings)
 
         tab(R.string.nav_filter).performClick()
@@ -127,7 +149,7 @@ class NavigationSmokeTest {
         openFromList(R.string.custom_rules)
         compose.waitUntil(10_000) { !bottomBarShown() }
 
-        Espresso.pressBack()
+        pressBackFromFocusedActivity("Custom Rules")
         awaitTabSelected(R.string.nav_filter)
 
         tab(R.string.nav_settings).performClick()
@@ -142,7 +164,7 @@ class NavigationSmokeTest {
             tab(label).performClick()
             awaitTabSelected(label)
 
-            Espresso.pressBack()
+            pressBackFromFocusedActivity(str(label))
 
             awaitTabSelected(R.string.nav_home)
         }
@@ -153,7 +175,7 @@ class NavigationSmokeTest {
     fun backFromHomeRootLeavesTheApp() {
         launchHome()
 
-        Espresso.pressBackUnconditionally()
+        pressBackFromFocusedActivity("Home", leavingApp = true)
 
         compose.waitUntil(10_000) { scenario!!.state == Lifecycle.State.DESTROYED }
     }
