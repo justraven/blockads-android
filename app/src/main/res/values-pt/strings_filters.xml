@@ -54,6 +54,9 @@
     <string name="firewall_schedule_desc">Bloquear apenas durante horários específicos</string>
     <string name="firewall_schedule_from">De</string>
     <string name="firewall_schedule_to">Para</string>
+    <string name="firewall_schedule_days">Dias de repetição</string>
+    <string name="firewall_schedule_start_for">%1$s — hora de início: %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s — hora de fim: %2$s</string>
     <string name="firewall_app_blocked">Internet bloqueada</string>
     <string name="firewall_configure">Configurar regra</string>
     <string name="firewall_network_mobile">Móvel</string>

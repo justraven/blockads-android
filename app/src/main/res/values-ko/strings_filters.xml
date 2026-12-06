@@ -45,6 +45,9 @@
     <string name="firewall_schedule_desc">특정 시간에만 차단</string>
     <string name="firewall_schedule_from">시작</string>
     <string name="firewall_schedule_to">종료</string>
+    <string name="firewall_schedule_days">반복 요일</string>
+    <string name="firewall_schedule_start_for">%1$s 시작 시간: %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s 종료 시간: %2$s</string>
     <string name="firewall_app_blocked">인터넷 차단됨</string>
     <string name="firewall_configure">규칙 설정</string>
     <string name="firewall_network_mobile">모바일</string>

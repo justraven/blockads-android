@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -109,6 +110,8 @@ internal fun FirewallScheduleEditor(
                 var editingTime by remember(rule.packageName) {
                     mutableStateOf<ScheduleTimeEdit?>(null)
                 }
+                val locale = LocalConfiguration.current.locales[0]
+                val fullDayNames = remember(locale) { DateFormatSymbols.getInstance(locale).weekdays }
 
                 Column {
                     Spacer(modifier = Modifier.height(14.dp))
@@ -118,7 +121,7 @@ internal fun FirewallScheduleEditor(
                         color = TextSecondary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    val fullDayNames = DateFormatSymbols.getInstance(Locale.getDefault()).weekdays
+                    val fullDayNames = DateFormatSymbols.getInstance(locale).weekdays
                     scheduleDayOptions.forEach { (calendarDay, dayMask) ->
                         val dayName = fullDayNames.getOrNull(calendarDay).orEmpty()
                         val window = FirewallScheduleTimes.getForDay(rule, calendarDay)
@@ -181,8 +184,7 @@ internal fun FirewallScheduleEditor(
                 }
 
                 editingTime?.let { edit ->
-                    val dayName = DateFormatSymbols.getInstance(Locale.getDefault())
-                        .weekdays.getOrNull(edit.calendarDay).orEmpty()
+                    val dayName = fullDayNames.getOrNull(edit.calendarDay).orEmpty()
                     val window = FirewallScheduleTimes.getForDay(rule, edit.calendarDay)
                     ScheduleTimePickerDialog(
                         initialHour = if (edit.isStart) window.startHour else window.endHour,

@@ -48,6 +48,9 @@
     <string name="firewall_schedule_hour_plus">ساعة +</string>
     <string name="firewall_schedule_minute_plus">دقيقة +</string>
     <string name="firewall_schedule_to">إلى</string>
+    <string name="firewall_schedule_days">أيام التكرار</string>
+    <string name="firewall_schedule_start_for">وقت البدء ليوم %1$s: %2$s</string>
+    <string name="firewall_schedule_end_for">وقت الانتهاء ليوم %1$s: %2$s</string>
     <string name="firewall_search">البحث في التطبيقات…</string>
     <string name="firewall_title">جدار الحماية</string>
     <string name="block_reason_upstream_dns">DNS الرئيسي</string>

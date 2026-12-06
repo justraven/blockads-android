@@ -47,6 +47,9 @@
     <string name="firewall_schedule_desc">Блокировать только в заданные часы</string>
     <string name="firewall_schedule_from">С</string>
     <string name="firewall_schedule_to">По</string>
+    <string name="firewall_schedule_days">Дни повтора</string>
+    <string name="firewall_schedule_start_for">%1$s — время начала: %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s — время окончания: %2$s</string>
     <string name="firewall_app_blocked">Доступ в интернет заблокирован</string>
     <string name="firewall_configure">Настроить правило</string>
     <string name="firewall_network_mobile">Мобильная сеть</string>

@@ -47,6 +47,9 @@
     <string name="firewall_schedule_desc">Sadece belirli saatlerde engelle</string>
     <string name="firewall_schedule_from">Başlangıç</string>
     <string name="firewall_schedule_to">Bitiş</string>
+    <string name="firewall_schedule_days">Tekrarlanacak günler</string>
+    <string name="firewall_schedule_start_for">%1$s için başlangıç saati: %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s için bitiş saati: %2$s</string>
     <string name="firewall_app_blocked">İnternet engellendi</string>
     <string name="firewall_configure">Kuralı Yapılandır</string>
     <string name="firewall_network_mobile">Mobil</string>

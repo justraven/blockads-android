@@ -54,6 +54,9 @@
     <string name="firewall_schedule_desc">Тек белгілі бір сағаттарда бұғаттау</string>
     <string name="firewall_schedule_from">Бастап</string>
     <string name="firewall_schedule_to">Дейін</string>
+    <string name="firewall_schedule_days">Қайталанатын күндер</string>
+    <string name="firewall_schedule_start_for">%1$s: басталу уақыты — %2$s</string>
+    <string name="firewall_schedule_end_for">%1$s: аяқталу уақыты — %2$s</string>
     <string name="firewall_app_blocked">Интернет бұғатталды</string>
     <string name="firewall_configure">Ережені реттеу</string>
     <string name="firewall_network_mobile">Мобильді</string>
