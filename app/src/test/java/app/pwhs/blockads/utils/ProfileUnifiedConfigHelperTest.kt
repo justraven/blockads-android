@@ -123,6 +123,25 @@ class ProfileUnifiedConfigHelperTest {
     }
 
     @Test
+    fun `paused schedule preserves its window days and overrides without activating it`() {
+        val paused = FirewallRule(
+            packageName = "com.paused",
+            scheduleEnabled = false,
+            scheduleStartHour = 20,
+            scheduleStartMinute = 15,
+            scheduleEndHour = 7,
+            scheduleEndMinute = 45,
+            scheduleDays = FirewallRule.DAY_FRIDAY,
+            scheduleDayOverrides = "4=08:10-11:20|6=23:00-06:00"
+        )
+        val profile = ProfileUnifiedConfigHelper.generateFullProfile(firewallRules = listOf(paused))
+
+        // Older readers interpret the presence of schedule= as enabling the schedule.
+        assertFalse(profile.contains(", schedule="))
+        assertEquals(paused, ProfileUnifiedConfigHelper.parseFirewallRules(profile).single())
+    }
+
+    @Test
     fun testSettingsBackupLeanSerialization() {
         val json = Json {
             prettyPrint = true

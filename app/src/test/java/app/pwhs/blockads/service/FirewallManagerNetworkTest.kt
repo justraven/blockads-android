@@ -78,12 +78,46 @@ class FirewallManagerNetworkTest {
     }
 
     @Test
-    fun `no network or no capabilities blocks`() = runTest {
+    fun `checker stays active with both flags off to fail closed on missing network info`() = runTest {
         val m = manager(rule(wifi = false, mobile = false))
+        assertTrue(m.hasActiveRules())
+        for (known in listOf(Net.WIFI, Net.CELLULAR, Net.ETHERNET)) {
+            net = known
+            assertFalse(m.shouldBlock("app"))
+        }
         net = Net.NONE
         assertTrue(m.shouldBlock("app"))
         net = Net.NO_CAPS
         assertTrue(m.shouldBlock("app"))
+    }
+
+    @Test
+    fun `legacy end of day covers the last minute without carrying into tomorrow`() {
+        val rule = rule().copy(scheduleStartHour = 22, scheduleEndHour = 24, scheduleDays = FirewallRule.DAY_MONDAY)
+        assertTrue(FirewallManager.isWithinSchedule(rule, 23 * 60 + 59, Calendar.MONDAY))
+        assertFalse(FirewallManager.isWithinSchedule(rule, 0, Calendar.TUESDAY))
+    }
+
+    @Test
+    fun `legacy minutes are added before comparing inclusive boundaries`() {
+        val rule = rule().copy(scheduleStartHour = 8, scheduleStartMinute = 70, scheduleEndHour = 10, scheduleEndMinute = 5)
+        assertFalse(FirewallManager.isWithinSchedule(rule, 9 * 60 + 9, Calendar.MONDAY))
+        assertTrue(FirewallManager.isWithinSchedule(rule, 9 * 60 + 10, Calendar.MONDAY))
+        assertTrue(FirewallManager.isWithinSchedule(rule, 10 * 60 + 5, Calendar.MONDAY))
+        assertFalse(FirewallManager.isWithinSchedule(rule, 10 * 60 + 6, Calendar.MONDAY))
+    }
+
+    @Test
+    fun `legacy overnight end minute is inclusive on the next day`() {
+        val rule = rule().copy(
+            scheduleStartHour = 22, scheduleStartMinute = 15,
+            scheduleEndHour = 6, scheduleEndMinute = 35,
+            scheduleDays = FirewallRule.DAY_SUNDAY
+        )
+        assertFalse(FirewallManager.isWithinSchedule(rule, 22 * 60 + 14, Calendar.SUNDAY))
+        assertTrue(FirewallManager.isWithinSchedule(rule, 22 * 60 + 15, Calendar.SUNDAY))
+        assertTrue(FirewallManager.isWithinSchedule(rule, 6 * 60 + 35, Calendar.MONDAY))
+        assertFalse(FirewallManager.isWithinSchedule(rule, 6 * 60 + 36, Calendar.MONDAY))
     }
 
     @Test

@@ -18,6 +18,10 @@ interface FirewallRuleDao {
     @Query("SELECT * FROM firewall_rules WHERE isEnabled = 1 AND (blockWifi = 1 OR blockMobileData = 1)")
     suspend fun getEnabledRules(): List<FirewallRule>
 
+    /** Include enabled rules with neither transport blocked: their saved schedules are still configuration. */
+    @Query("SELECT * FROM firewall_rules WHERE isEnabled = 1 ORDER BY packageName ASC")
+    suspend fun getEnabledRulesForBackup(): List<FirewallRule>
+
     /** All rules: isEnabled=false means explicitly allowed; network flags select blocked transports. */
     @Query("SELECT * FROM firewall_rules")
     suspend fun getAllSnapshot(): List<FirewallRule>

@@ -20,19 +20,26 @@ data class ScheduleTimeRange(
 
 /** Stores optional day-specific windows in a compact, backward-compatible Room TEXT field. */
 object FirewallScheduleTimes {
-    fun getForDay(rule: FirewallRule, calendarDay: Int): ScheduleTimeRange =
-        getForDays(rule, calendarDay).getValue(calendarDay)
+    internal data class MinuteWindow(val startTime: Int, val endTime: Int)
 
-    /** Resolves multiple days from a single parse for the firewall's hot path. */
-    fun getForDays(rule: FirewallRule, vararg calendarDays: Int): Map<Int, ScheduleTimeRange> {
+    /** Time pickers accept only clock times, even for legacy values such as 24:00. */
+    fun getForDay(rule: FirewallRule, calendarDay: Int): ScheduleTimeRange {
+        val window = getForDays(rule, calendarDay).getValue(calendarDay)
+        val start = window.startTime.coerceIn(0, 23 * 60 + 59)
+        val end = window.endTime.coerceIn(0, 23 * 60 + 59)
+        return ScheduleTimeRange(start / 60, start % 60, end / 60, end % 60)
+    }
+
+    /** Resolve both enforcement days from one parse; preserve legacy minute arithmetic verbatim. */
+    internal fun getForDays(rule: FirewallRule, vararg calendarDays: Int): Map<Int, MinuteWindow> {
         val overrides = parse(rule.scheduleDayOverrides)
-        val fallback = ScheduleTimeRange(
-            rule.scheduleStartHour.coerceIn(0, 23),
-            rule.scheduleStartMinute.coerceIn(0, 59),
-            rule.scheduleEndHour.coerceIn(0, 23),
-            rule.scheduleEndMinute.coerceIn(0, 59)
+        val fallback = MinuteWindow(
+            rule.scheduleStartHour * 60 + rule.scheduleStartMinute,
+            rule.scheduleEndHour * 60 + rule.scheduleEndMinute
         )
-        return calendarDays.associateWith { day -> overrides[dayIndex(day)] ?: fallback }
+        return calendarDays.associateWith { day ->
+            overrides[dayIndex(day)]?.let { MinuteWindow(it.startTime, it.endTime) } ?: fallback
+        }
     }
 
     fun setForDay(encoded: String, calendarDay: Int, window: ScheduleTimeRange): String {

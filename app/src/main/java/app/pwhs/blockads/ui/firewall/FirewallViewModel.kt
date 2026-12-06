@@ -234,14 +234,7 @@ class FirewallViewModel(
             when {
                 existing == null -> firewallRuleDao.insert(FirewallRule(packageName = packageName))
                 !existing.isEnabled || (!existing.blockWifi && !existing.blockMobileData) -> {
-                    val noNetworkSelected = !existing.blockWifi && !existing.blockMobileData
-                    firewallRuleDao.insert(
-                        existing.copy(
-                            isEnabled = true,
-                            blockWifi = existing.blockWifi || noNetworkSelected,
-                            blockMobileData = existing.blockMobileData || noNetworkSelected
-                        )
-                    )
+                    firewallRuleDao.insert(existing.enabledForBlocking())
                 }
                 // In prompt mode, unblocking is remembered as "allowed" so the app is not asked again
                 promptEnabled.value -> firewallRuleDao.insert(existing.copy(isEnabled = false))
@@ -271,7 +264,7 @@ class FirewallViewModel(
                 .filter { !it.isSystemApp }
                 .map { FirewallRule(packageName = it.packageName) }
             firewallRuleDao.insertAll(userPackages)
-            blockExplicitlyAllowed(userPackages)
+            enableExistingRules(userPackages)
             ServiceController.requestRestart(getApplication<Application>().applicationContext)
         }
     }
@@ -292,7 +285,7 @@ class FirewallViewModel(
                 .filter { it.isSystemApp }
                 .map { FirewallRule(packageName = it.packageName) }
             firewallRuleDao.insertAll(systemPackages)
-            blockExplicitlyAllowed(systemPackages)
+            enableExistingRules(systemPackages)
             ServiceController.requestRestart(getApplication<Application>().applicationContext)
         }
     }
@@ -307,11 +300,17 @@ class FirewallViewModel(
         }
     }
 
-    // insertAll ignores existing rows, so remembered "allowed" rules must be flipped explicitly
-    private suspend fun blockExplicitlyAllowed(rules: List<FirewallRule>) {
+    private fun FirewallRule.enabledForBlocking(): FirewallRule {
+        val noNetworkSelected = !blockWifi && !blockMobileData
+        return copy(isEnabled = true, blockWifi = blockWifi || noNetworkSelected,
+            blockMobileData = blockMobileData || noNetworkSelected)
+    }
+
+    // insertAll ignores existing rows. Preserve their schedules and selected networks.
+    private suspend fun enableExistingRules(rules: List<FirewallRule>) {
         val rulesMap = uiState.value.rulesMap
         rules.mapNotNull { rulesMap[it.packageName] }
-            .filter { !it.isEnabled }
-            .forEach { firewallRuleDao.insert(it.copy(isEnabled = true)) }
+            .filter { !it.isEnabled || (!it.blockWifi && !it.blockMobileData) }
+            .forEach { firewallRuleDao.insert(it.enabledForBlocking()) }
     }
 }

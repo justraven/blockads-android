@@ -57,10 +57,8 @@ class FirewallManager(
         }
     }
 
-    /** True when the engine must consult [shouldBlock]: a blocking rule exists or prompt mode is on. */
-    fun hasActiveRules(): Boolean = promptEnabled || rulesCache.values.any {
-        it.isEnabled && (it.blockWifi || it.blockMobileData)
-    }
+    /** Even with both transport flags off, enabled rules block when network information is missing. */
+    fun hasActiveRules(): Boolean = promptEnabled || rulesCache.values.any { it.isEnabled }
 
     /**
      * Returns package names currently blocked by enabled rules for the active network

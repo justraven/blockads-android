@@ -14,6 +14,7 @@ import app.pwhs.blockads.data.dao.WhitelistDomainDao
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.ConfigProfile
 import app.pwhs.blockads.data.entities.ConfigProfileBackup
+import app.pwhs.blockads.data.entities.FirewallRule
 import app.pwhs.blockads.data.entities.FilterList
 import app.pwhs.blockads.data.entities.SettingsBackup
 import app.pwhs.blockads.data.repository.FilterListRepository
@@ -114,6 +115,35 @@ class SettingsBackupManagerTest {
     }
 
     @Test
+    fun `v2 backup round trip restores enabled nonblocking rule with paused schedule`() = runTest {
+        val rule = FirewallRule(
+            packageName = "com.paused",
+            blockWifi = false,
+            blockMobileData = false,
+            scheduleEnabled = false,
+            scheduleStartHour = 21,
+            scheduleStartMinute = 10,
+            scheduleEndHour = 5,
+            scheduleEndMinute = 45,
+            scheduleDays = FirewallRule.DAY_TUESDAY,
+            scheduleDayOverrides = "1=08:30-12:15"
+        )
+        coEvery { firewallRuleDao.getEnabledRulesForBackup() } returns listOf(rule)
+        coEvery { configDao.getAll() } returns emptyList()
+        coEvery { configDao.insert(any()) } returns 10L
+        val file = File(app.cacheDir, "v2-firewall.json")
+        val uri = Uri.fromFile(file)
+
+        manager.exportBackup(uri)
+        val backup = Json.decodeFromString<SettingsBackup>(file.readText())
+        assertEquals(2, backup.version)
+        assertEquals(listOf(rule), ProfileUnifiedConfigHelper.parseFirewallRules(backup.configProfiles.single().content))
+
+        manager.importBackup(uri)
+        coVerify(exactly = 1) { firewallRuleDao.insert(rule) }
+    }
+
+    @Test
     fun testImportRestoresConfigProfilesAndSetsActive() = runTest {
         val backup = SettingsBackup(
             upstreamDns = "1.1.1.1",
@@ -169,12 +199,15 @@ class SettingsBackupManagerTest {
             isActive = true
         )
         coEvery { configDao.getActive() } returns existingActive
+        val nonblocking = FirewallRule(packageName = "com.allowed", blockWifi = false, blockMobileData = false)
+        coEvery { firewallRuleDao.getEnabledRulesForBackup() } returns listOf(nonblocking)
 
         manager.importBackup(uri)
 
         coVerify {
             configDao.update(match {
-                it.id == 1L && it.content.contains("server = 9.9.9.9")
+                it.id == 1L && it.content.contains("server = 9.9.9.9") &&
+                    ProfileUnifiedConfigHelper.parseFirewallRules(it.content) == listOf(nonblocking)
             })
         }
     }

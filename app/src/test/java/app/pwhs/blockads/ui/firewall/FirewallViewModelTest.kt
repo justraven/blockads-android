@@ -181,6 +181,31 @@ class FirewallViewModelTest {
     }
 
     @Test
+    fun `bulk toggles repair no-network rules and next toggle unblocks each group`() = runTest {
+        val user = FirewallRule(packageName = "com.user", blockWifi = false, blockMobileData = false,
+            scheduleEnabled = true, scheduleDays = 1)
+        val system = user.copy(packageName = "android.sys")
+        val wifiOnly = user.copy(packageName = "com.other", blockWifi = true)
+        rules.value = listOf(user, system, wifiOnly)
+        coEvery { dao.insert(any()) } answers {
+            val updated = firstArg<FirewallRule>()
+            rules.value = rules.value.map { if (it.packageName == updated.packageName) updated else it }
+        }
+        val vm = loadedVm()
+        keepHot(vm.uiState)
+        vm.processIntent(FirewallUiIntent.ToggleAllUserApps)
+        assertEquals(user.copy(blockWifi = true, blockMobileData = true), vm.uiState.value.rulesMap[user.packageName])
+        assertEquals(wifiOnly, vm.uiState.value.rulesMap[wifiOnly.packageName])
+        assertEquals(system, vm.uiState.value.rulesMap[system.packageName])
+        vm.processIntent(FirewallUiIntent.ToggleAllUserApps)
+        coVerify { dao.deleteByPackageNames(listOf("com.other", "com.user")) }
+        vm.processIntent(FirewallUiIntent.ToggleAllSystemApps)
+        assertEquals(system.copy(blockWifi = true, blockMobileData = true), vm.uiState.value.rulesMap[system.packageName])
+        vm.processIntent(FirewallUiIntent.ToggleAllSystemApps)
+        coVerify { dao.deleteByPackageNames(listOf("android.sys")) }
+    }
+
+    @Test
     fun `bulk actions split user and system apps`() {
         val vm = loadedVm()
 

@@ -140,13 +140,13 @@ object ProfileUnifiedConfigHelper {
             for (fw in firewallRules) {
                 val prefix = if (!fw.isEnabled) "# " else ""
                 val sbRule = StringBuilder("${prefix}${fw.packageName}, block_wifi=${fw.blockWifi}, block_mobile=${fw.blockMobileData}")
-                if (fw.scheduleEnabled) {
-                    val startStr = "%02d:%02d".format(fw.scheduleStartHour, fw.scheduleStartMinute)
-                    val endStr = "%02d:%02d".format(fw.scheduleEndHour, fw.scheduleEndMinute)
-                    sbRule.append(", schedule=$startStr-$endStr, schedule_days=${fw.scheduleDays}")
-                    if (fw.scheduleDayOverrides.isNotBlank()) {
-                        sbRule.append(", schedule_times=${FirewallScheduleTimes.normalize(fw.scheduleDayOverrides)}")
-                    }
+                // Legacy readers treat schedule= as active; use a metadata-only key when paused.
+                val windowKey = if (fw.scheduleEnabled) "schedule" else "schedule_window"
+                val window = String.format(java.util.Locale.ROOT, "%02d:%02d-%02d:%02d",
+                    fw.scheduleStartHour, fw.scheduleStartMinute, fw.scheduleEndHour, fw.scheduleEndMinute)
+                sbRule.append(", $windowKey=$window, schedule_days=${fw.scheduleDays}")
+                if (fw.scheduleDayOverrides.isNotBlank()) {
+                    sbRule.append(", schedule_times=${FirewallScheduleTimes.normalize(fw.scheduleDayOverrides)}")
                 }
                 sbRule.append(", enabled=${fw.isEnabled}")
                 sb.appendLine(sbRule.toString())
@@ -235,7 +235,7 @@ object ProfileUnifiedConfigHelper {
                         "block_wifi", "block-wifi" -> blockWifi = value.toBoolean()
                         "block_mobile", "block-mobile" -> blockMobile = value.toBoolean()
                         "enabled" -> enabled = value.toBoolean() && !isCommented
-                        "schedule" -> {
+                        "schedule", "schedule_window", "schedule-window" -> {
                             val times = value.split("-")
                             if (times.size == 2) {
                                 val sParts = times[0].split(":")
@@ -245,7 +245,7 @@ object ProfileUnifiedConfigHelper {
                                     startM = sParts[1].toIntOrNull() ?: 0
                                     endH = eParts[0].toIntOrNull() ?: 6
                                     endM = eParts[1].toIntOrNull() ?: 0
-                                    scheduleEnabled = true
+                                    scheduleEnabled = key == "schedule"
                                 }
                             }
                         }

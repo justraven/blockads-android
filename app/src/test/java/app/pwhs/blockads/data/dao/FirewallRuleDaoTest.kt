@@ -72,6 +72,7 @@ class FirewallRuleDaoTest {
             assertEquals(2, awaitItem())
         }
         assertEquals(setOf("a", "c"), dao.getEnabledRules().map { it.packageName }.toSet())
+        assertEquals(listOf("a", "c", "d"), dao.getEnabledRulesForBackup().map { it.packageName })
     }
 
     @Test

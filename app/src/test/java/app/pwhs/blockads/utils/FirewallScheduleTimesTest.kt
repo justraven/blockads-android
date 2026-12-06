@@ -20,6 +20,12 @@ class FirewallScheduleTimesTest {
     }
 
     @Test
+    fun `picker displays representable clock times for legacy minute totals`() {
+        val rule = FirewallRule(packageName = "app", scheduleStartHour = 8, scheduleStartMinute = 70, scheduleEndHour = 24)
+        assertEquals(ScheduleTimeRange(9, 10, 23, 59), FirewallScheduleTimes.getForDay(rule, Calendar.MONDAY))
+    }
+
+    @Test
     fun `updating one weekday preserves other weekday overrides`() {
         val monday = ScheduleTimeRange(8, 0, 9, 0)
         val tuesday = ScheduleTimeRange(15, 0, 19, 30)

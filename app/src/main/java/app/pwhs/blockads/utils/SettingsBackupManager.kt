@@ -57,7 +57,7 @@ class SettingsBackupManager(
         val whitelistDomains = whitelistDomainDao.getAll().first()
         val filterLists = filterListDao.getEnabled()
         val whitelistedApps = appPrefs.getWhitelistedAppsSnapshot()
-        val firewallRules = firewallRuleDao.getEnabledRules()
+        val firewallRules = firewallRuleDao.getEnabledRulesForBackup()
         val autoReconnect = appPrefs.autoReconnect.first()
         val safeSearch = appPrefs.safeSearchEnabled.first()
         val youtubeRestricted = appPrefs.youtubeRestrictedMode.first()
@@ -208,7 +208,7 @@ class SettingsBackupManager(
                         whitelistDomains = whitelistDomainDao.getAll().first(),
                         enabledFilterLists = filterListDao.getEnabled(),
                         whitelistedApps = appPrefs.getWhitelistedAppsSnapshot(),
-                        firewallRules = firewallRuleDao.getEnabledRules()
+                        firewallRules = firewallRuleDao.getEnabledRulesForBackup()
                     )
                     configDao.update(active.copy(content = migratedContent))
                 }
