@@ -12,7 +12,7 @@ import (
 )
 
 func TestBenchmarkAlternateAddress(t *testing.T) {
-	ips := resolveBootstrapIPs("dns.google", nil)
+	ips := benchmarkIPs("dns.google", nil)
 	got, err := benchmarkDial(t.Context(), ips, "dns.google", func(_ context.Context, ip string) (string, error) {
 		if ip == "8.8.4.4" {
 			return ip, nil
@@ -25,7 +25,7 @@ func TestBenchmarkAlternateAddress(t *testing.T) {
 }
 
 func TestBenchmarkGoogleAddresses(t *testing.T) {
-	ips := resolveBootstrapIPs("dns.google", nil)
+	ips := benchmarkIPs("dns.google", nil)
 	for _, ip := range []string{"8.8.8.8", "8.8.4.4", "2001:4860:4860::8888", "2001:4860:4860::8844"} {
 		if !slices.Contains(ips, ip) {
 			t.Errorf("missing %s in %v", ip, ips)
@@ -50,8 +50,8 @@ func TestBenchmarkPlain(t *testing.T) {
 	if got := Benchmark("PLAIN", srv.addr, "", "", time.Second); got < 1 {
 		t.Fatalf("latency = %d", got)
 	}
-	if got := srv.count.Load(); got != 3 {
-		t.Fatalf("queries = %d, want 3", got)
+	if got := srv.count.Load(); got != 1 {
+		t.Fatalf("queries = %d, want 1 per native call", got)
 	}
 }
 

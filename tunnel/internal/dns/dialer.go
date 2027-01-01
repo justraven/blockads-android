@@ -321,8 +321,6 @@ func resolveBootstrapIPs(host string, r *Resolver) []string {
 	case "dns.google":
 		addUnique("8.8.8.8")
 		addUnique("2001:4860:4860::8888")
-		addUnique("8.8.4.4")
-		addUnique("2001:4860:4860::8844")
 	case "dns.quad9.net":
 		addUnique("9.9.9.9")
 		addUnique("2620:fe::fe")

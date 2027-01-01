@@ -91,7 +91,7 @@ func TestBenchmarkODoH(t *testing.T) {
 		}
 		_, _ = w.Write(answer.Marshal())
 	})
-	if got := Benchmark("ODOH", "127.0.0.1", target.URL, relay.URL, time.Second); got < 1 || calls.Load() != 3 {
+	if got := Benchmark("ODOH", "127.0.0.1", target.URL, relay.URL, time.Second); got < 1 || calls.Load() != 1 {
 		t.Fatalf("latency = %d, relay calls = %d", got, calls.Load())
 	}
 }

@@ -20,6 +20,10 @@ import (
 
 // queryDoH sends a DNS query via DNS-over-HTTPS (RFC 8484 POST).
 func (r *Resolver) queryDoH(rawQuery []byte, dohURL string) ([]byte, error) {
+	return r.exchangeDoH(context.Background(), rawQuery, dohURL)
+}
+
+func (r *Resolver) exchangeDoH(parent context.Context, rawQuery []byte, dohURL string) ([]byte, error) {
 	if dohURL == "" {
 		return nil, fmt.Errorf("DoH URL not configured")
 	}
@@ -36,7 +40,7 @@ func (r *Resolver) queryDoH(rawQuery []byte, dohURL string) ([]byte, error) {
 		req.Header.Set("Content-Type", "application/dns-message")
 		req.Header.Set("Accept", "application/dns-message")
 
-		ctx, cancel := context.WithTimeout(context.Background(), queryTimeoutDoH)
+		ctx, cancel := context.WithTimeout(parent, queryTimeoutDoH)
 		req = req.WithContext(ctx)
 
 		client := r.getHTTPClient()
@@ -138,17 +142,17 @@ func (r *Resolver) queryDoT(rawQuery []byte, server string) ([]byte, error) {
 		}
 	}
 
-	return exchangeDoT(conn, host, rawQuery)
+	return exchangeDoT(conn, host, rawQuery, time.Now().Add(queryTimeoutDoT))
 }
 
-func exchangeDoT(conn net.Conn, host string, rawQuery []byte) ([]byte, error) {
+func exchangeDoT(conn net.Conn, host string, rawQuery []byte, deadline time.Time) ([]byte, error) {
 	tlsConn := tls.Client(conn, &tls.Config{
 		ServerName: host,
 		MinVersion: tls.VersionTLS12,
 	})
 	defer tlsConn.Close()
 
-	tlsConn.SetDeadline(time.Now().Add(queryTimeoutDoT))
+	tlsConn.SetDeadline(deadline)
 
 	if err := tlsConn.Handshake(); err != nil {
 		return nil, fmt.Errorf("DoT TLS handshake: %w", err)
