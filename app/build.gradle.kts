@@ -262,7 +262,11 @@ dependencies {
     if (tunnelFromFile) {
         implementation(files(rootProject.layout.buildDirectory.file("tunnel/tunnel.aar")))
     } else {
-        implementation(libs.tunnel) {
+        // Optional local debug build for Android Studio. Never replace the release pin.
+        val debugTunnel = file("libs/tunnel-debug.aar")
+        val useDebugTunnel = tunnelSource == null && debugTunnel.isFile
+        if (useDebugTunnel) debugImplementation(files(debugTunnel))
+        add(if (useDebugTunnel) "releaseImplementation" else "implementation", libs.tunnel.get()) {
             // No Ivy/Maven metadata on a release asset, so name the artifact
             // explicitly; otherwise Gradle looks for tunnel-<version>.jar.
             artifact {

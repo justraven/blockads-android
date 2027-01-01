@@ -21,16 +21,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.pwhs.blockads.R
+import app.pwhs.blockads.data.entities.DnsProtocol
 import app.pwhs.blockads.data.entities.DnsProvider
+import app.pwhs.blockads.ui.dnsprovider.speed.DnsSpeedUiState
+import app.pwhs.blockads.ui.dnsprovider.speed.DnsSpeedTarget
+import app.pwhs.blockads.ui.dnsprovider.speed.SpeedReading
+import app.pwhs.blockads.ui.dnsprovider.speed.asTarget
+import app.pwhs.blockads.ui.dnsprovider.speed.speedLabel
 import app.pwhs.blockads.ui.settings.component.SettingsCard
 
 @Composable
@@ -38,7 +43,10 @@ fun DnsProviderGroupCard(
     providers: List<DnsProvider>,
     selectedProviderId: String?,
     onSelectProvider: (DnsProvider) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    speedState: DnsSpeedUiState = DnsSpeedUiState(),
+    fastest: Set<DnsSpeedTarget> = emptySet(),
+    onRetry: (DnsSpeedTarget) -> Unit = {},
 ) {
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
 
@@ -46,8 +54,7 @@ fun DnsProviderGroupCard(
         Column {
             providers.forEachIndexed { index, provider ->
                 val isSelected = provider.id == selectedProviderId
-                val isDoh = provider.dohUrl != null && !provider.dohUrl.startsWith("quic://", ignoreCase = true)
-                val isDoq = provider.dohUrl != null && provider.dohUrl.startsWith("quic://", ignoreCase = true)
+                val target = remember(provider) { provider.asTarget() }
 
                 Row(
                     modifier = Modifier
@@ -72,13 +79,10 @@ fun DnsProviderGroupCard(
                         Spacer(modifier = Modifier.width(14.dp))
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        val isOdoh = provider.odohRelayUrl != null
-                        val isDoq = provider.dohUrl?.startsWith("quic://", ignoreCase = true) == true
-                        val isDoh = provider.dohUrl != null && !isDoq && !isOdoh
-
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = provider.name,
+                                modifier = Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -87,11 +91,11 @@ fun DnsProviderGroupCard(
                             Spacer(modifier = Modifier.width(8.dp))
 
                             // Protocol Badge
-                            val (badgeText, badgeBg, badgeTextColor) = when {
-                                isOdoh -> Triple("ODoH", Color(0xFF8B5CF6).copy(alpha = 0.15f), Color(0xFF7C3AED))
-                                isDoq -> Triple("DoQ", Color(0xFFF59E0B).copy(alpha = 0.15f), Color(0xFFD97706))
-                                isDoh -> Triple(stringResource(R.string.dns_doh_badge), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-                                else -> Triple("Plain", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
+                            val (badgeBg, badgeTextColor) = when (target.protocol) {
+                                DnsProtocol.ODOH -> Color(0xFF8B5CF6).copy(alpha = 0.15f) to Color(0xFF7C3AED)
+                                DnsProtocol.DOQ -> Color(0xFFF59E0B).copy(alpha = 0.15f) to Color(0xFFD97706)
+                                DnsProtocol.PLAIN -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+                                else -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
                             }
 
                             Surface(
@@ -99,7 +103,7 @@ fun DnsProviderGroupCard(
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
-                                    text = badgeText,
+                                    text = target.protocol.speedLabel(),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = badgeTextColor,
@@ -116,7 +120,7 @@ fun DnsProviderGroupCard(
                         )
 
                         // Only show raw IP for plain UDP DNS (avoids confusing users on DoH/DoQ/ODoH)
-                        if (!isDoh && !isDoq && !isOdoh && provider.ipAddress != "0.0.0.0") {
+                        if (target.protocol == DnsProtocol.PLAIN && provider.ipAddress != "0.0.0.0") {
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = provider.ipAddress,
@@ -125,6 +129,7 @@ fun DnsProviderGroupCard(
                                 fontWeight = FontWeight.Medium
                             )
                         }
+                        SpeedReading(target, speedState, target in fastest, onRetry)
                     }
 
                     if (isSelected) {

@@ -368,6 +368,7 @@ type TcpIpStack struct
 	method TcpIpStack.Stop()
 	method TcpIpStack.TcpFlowCount() int64
 	method TcpIpStack.UdpFlowCount() int64
+func TestDNSLatency(protocol string, primary string, endpoint string, relay string) int64
 func TestProxyNodeDelay(protocol string, configJSON string, timeoutMs int) (int64, error)
 func TestProxyNodeDelayProtected(protocol string, configJSON string, timeoutMs int, protector SocketProtector) (int64, error)
 func TestWireGuardDelay(configJSON string, timeoutMs int) (int64, error)
