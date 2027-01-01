@@ -3,6 +3,7 @@ package app.pwhs.blockads.ui.dnsprovider.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,25 +66,34 @@ fun DnsProviderGroupCard(
                             } else Modifier
                         )
                         .clickable { onSelectProvider(provider) }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (provider.iconRes != null) {
-                        Image(
-                            painter = painterResource(id = provider.iconRes),
-                            contentDescription = provider.name,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
+                    Box(Modifier.size(36.dp)) {
+                        if (provider.iconRes != null) {
+                            Image(
+                                painter = painterResource(id = provider.iconRes),
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp).clip(CircleShape)
+                            )
+                        }
+                        if (isSelected) {
+                            Icon(
+                                Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.align(Alignment.BottomEnd).size(18.dp)
+                                    .background(MaterialTheme.colorScheme.surface, CircleShape)
+                            )
+                        }
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = provider.name,
                                 modifier = Modifier.weight(1f, fill = false),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
@@ -112,7 +122,7 @@ fun DnsProviderGroupCard(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(1.dp))
                         Text(
                             text = provider.description,
                             style = MaterialTheme.typography.bodySmall,
@@ -129,18 +139,8 @@ fun DnsProviderGroupCard(
                                 fontWeight = FontWeight.Medium
                             )
                         }
-                        SpeedReading(target, speedState, target in fastest, onRetry)
                     }
-
-                    if (isSelected) {
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    SpeedReading(target, speedState, target in fastest, onRetry)
                 }
 
                 if (index < providers.lastIndex) {

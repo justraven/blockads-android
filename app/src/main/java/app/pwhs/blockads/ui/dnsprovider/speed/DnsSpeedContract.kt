@@ -1,5 +1,6 @@
 package app.pwhs.blockads.ui.dnsprovider.speed
 
+import app.pwhs.blockads.data.entities.DnsProvider
 import app.pwhs.blockads.data.entities.DnsProviders
 
 sealed interface DnsSpeedResult {
@@ -16,12 +17,15 @@ data class DnsSpeedUiState(
 ) {
     val running get() = pending.isNotEmpty()
 
+    fun fastestBuiltIn(visible: List<DnsProvider>): Set<DnsSpeedTarget> =
+        if (running || results.isEmpty()) emptySet() else fastest(visible.map { it.asTarget() })
+
     fun fastest(targets: List<DnsSpeedTarget>): Set<DnsSpeedTarget> {
         if (running) return emptySet()
         val successful = targets.filter {
             it.id != DnsProviders.SYSTEM.id && results[it] is DnsSpeedResult.Success
         }
-        if (successful.size < 2) return emptySet()
+        if (successful.isEmpty()) return emptySet()
         val best = successful.minOf { (results[it] as DnsSpeedResult.Success).milliseconds }
         return successful.filterTo(linkedSetOf()) { results[it] == DnsSpeedResult.Success(best) }
     }

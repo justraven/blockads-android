@@ -72,7 +72,6 @@ fun DnsProviderScreen(
     val speedViewModel: DnsSpeedViewModel = koinViewModel()
     val speedState by speedViewModel.state.collectAsStateWithLifecycle()
     val targets = remember(state) { state.speedTargets() }
-    val fastest = remember(targets, speedState) { speedState.fastest(targets) }
     DisposableEffect(speedViewModel) {
         onDispose { speedViewModel.onIntent(DnsSpeedIntent.Cancel) }
     }
@@ -93,6 +92,11 @@ fun DnsProviderScreen(
         } else {
             DnsProviders.ALL_PROVIDERS.filter { it.category == state.selectedCategory }
         }
+    }
+
+    val fastest = remember(speedState, filteredProviders, state.selectedTab, targets) {
+        if (state.selectedTab == 0) speedState.fastestBuiltIn(filteredProviders)
+        else speedState.fastest(targets)
     }
 
     Scaffold(

@@ -1,11 +1,13 @@
 package app.pwhs.blockads.ui.dnsprovider.speed
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -13,7 +15,6 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,13 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.DnsProtocol
-import app.pwhs.blockads.ui.dnsprovider.DnsProviderUiState
+import app.pwhs.blockads.data.entities.DnsProviders
+import app.pwhs.blockads.ui.dnsprovider.component.DnsProviderGroupCard
 import app.pwhs.blockads.ui.theme.BlockadsTheme
 
 @Composable
@@ -76,22 +79,36 @@ internal fun SpeedReading(
 ) {
     val result = state.results[target]
     if (target !in state.pending && result == null) return
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(
+        modifier = Modifier.padding(start = 6.dp)
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp, maxWidth = 100.dp)
+            .clickable(
+                enabled = !state.running,
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.dns_speed_test_one, target.displayName(), target.protocol.speedLabel()),
+            ) { onRetry(target) },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+    ) {
         if (result == null) {
-            CircularProgressIndicator(Modifier.padding(vertical = 14.dp).size(20.dp), strokeWidth = 2.dp)
-            return@Row
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            return@Column
         }
-        Text(
-            text = when (result) {
-                is DnsSpeedResult.Success -> stringResource(R.string.proxy_ping_ms, result.milliseconds)
-                DnsSpeedResult.Timeout -> stringResource(R.string.proxy_ping_timeout)
-                DnsSpeedResult.Refused -> stringResource(R.string.sni_proxy_fail_refused)
-                DnsSpeedResult.Failed -> stringResource(R.string.dns_speed_failed)
-            },
-            color = if (result is DnsSpeedResult.Success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = when (result) {
+                    is DnsSpeedResult.Success -> stringResource(R.string.proxy_ping_ms, result.milliseconds)
+                    DnsSpeedResult.Timeout -> stringResource(R.string.proxy_ping_timeout)
+                    DnsSpeedResult.Refused -> stringResource(R.string.sni_proxy_fail_refused)
+                    DnsSpeedResult.Failed -> stringResource(R.string.dns_speed_failed)
+                },
+                modifier = Modifier.weight(1f, fill = false),
+                color = if (result is DnsSpeedResult.Success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
         if (fastest) {
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(6.dp)) {
                 Text(
@@ -101,13 +118,6 @@ internal fun SpeedReading(
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
-        }
-        IconButton(onClick = { onRetry(target) }, enabled = !state.running) {
-            Icon(
-                Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.dns_speed_test_one, target.displayName(), target.protocol.speedLabel()),
-                modifier = Modifier.size(18.dp),
-            )
         }
     }
 }
@@ -127,19 +137,24 @@ internal fun DnsProtocol.speedLabel() = when (this) {
     DnsProtocol.ODOH -> "ODoH"
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 328)
+@Preview(showBackground = true, widthDp = 380, fontScale = 1.2f)
 @Composable
 private fun SpeedPreview() {
-    val targets = DnsProviderUiState().speedTargets().takeLast(3)
+    val providers = listOf(DnsProviders.SYSTEM, DnsProviders.ADGUARD_STAMP, DnsProviders.CLOUDFLARE)
+    val targets = providers.map { it.asTarget() }
     val state = DnsSpeedUiState(results = mapOf(
         targets[0] to DnsSpeedResult.Timeout,
         targets[1] to DnsSpeedResult.Success(34),
         targets[2] to DnsSpeedResult.Success(22),
     ))
     BlockadsTheme {
-        Column {
-            SpeedControls(targets, state) {}
-            targets.forEach { SpeedReading(it, state, it in state.fastest(targets), {}) }
-        }
+        DnsProviderGroupCard(
+            providers = providers,
+            selectedProviderId = DnsProviders.CLOUDFLARE.id,
+            onSelectProvider = {},
+            speedState = state,
+            fastest = state.fastestBuiltIn(providers),
+        )
     }
 }

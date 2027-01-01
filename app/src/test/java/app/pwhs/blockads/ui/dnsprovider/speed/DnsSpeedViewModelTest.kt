@@ -80,8 +80,43 @@ class DnsSpeedViewModelTest {
         ))
         assertEquals(targets.take(2).toSet(), state.fastest(targets.take(3)))
         assertTrue(state.copy(pending = setOf(targets.last())).fastest(targets).isEmpty())
-        assertTrue(state.fastest(targets.take(1)).isEmpty())
+        assertEquals(setOf(targets.first()), state.fastest(targets.take(1)))
         assertTrue(state.fastest(listOf(targets[2])).isEmpty())
+    }
+
+    @Test
+    fun `completed test marks the only eligible success even when system default is faster`() = runTest {
+        val winner = DnsProviders.QUAD9.asTarget()
+        val all = DnsProviderUiState().speedTargets()
+        val vm = DnsSpeedViewModel { target ->
+            when (target.id) {
+                DnsProviders.SYSTEM.id -> 1L
+                winner.id -> 20L
+                else -> -2L
+            }
+        }
+        vm.onIntent(DnsSpeedIntent.Start(all))
+        advanceUntilIdle()
+        assertEquals(setOf(winner), vm.state.value.fastest(all))
+        assertTrue(vm.state.value.fastest(all - winner).isEmpty())
+    }
+
+    @Test
+    fun `faster custom and filtered out servers do not hide the visible winner`() {
+        val all = DnsProviderUiState(isCustomDns = true).speedTargets()
+        val visible = listOf(DnsProviders.CLOUDFLARE_FAMILY, DnsProviders.OPENDNS_FAMILY)
+        val winner = DnsProviders.OPENDNS_FAMILY.asTarget()
+        val state = DnsSpeedUiState(results = all.associateWith {
+            DnsSpeedResult.Success(when (it) {
+                all.first() -> 1L
+                DnsProviders.GOOGLE.asTarget() -> 5L
+                winner -> 12L
+                else -> 30L
+            })
+        })
+        assertEquals(setOf(all.first()), state.fastest(all))
+        assertEquals(setOf(DnsProviders.GOOGLE.asTarget()), state.fastestBuiltIn(DnsProviders.ALL_PROVIDERS))
+        assertEquals(setOf(winner), state.fastestBuiltIn(visible))
     }
 
     @Test
